@@ -1,16 +1,16 @@
 # eMultiSizer
 
-Hover endurance, maximum payload and best battery of battery-powered multirotors, directly in
-your browser, no installation required. Provided by the Flight Mechanics Laboratory, University
-of Bologna, CIRI Aerospace, Forlì.
+**Designing an electric drone? Find out how long it will hover, how much it can carry and which battery to fit, before you build it.**
 
-**Open it: <https://fml-unibo.github.io/eMultiSizer/>** (works offline once opened, and on the phone).
+eMultiSizer gives the hover time, maximum payload, lightest battery for a required flight time and battery of longest endurance of a battery-powered multirotor, in your browser, free and open source. By the Flight Mechanics Laboratory, University of Bologna.
+
+**Try it: <https://fml-unibo.github.io/eMultiSizer/>**. Your feedback is very welcome: [open an issue](https://github.com/fml-unibo/eMultiSizer/issues).
 
 ![eMultiSizer: hover time against battery capacity, comparison with a reference, the propellers of the paper, power and mass breakdown, best battery](docs/demo.gif)
 
 ## What it answers
 
-Pick a question; the form shows only the fields it needs, and the results update as you type.
+Pick a question. The form shows only the fields it needs and the results update as you type.
 
 | Question | You give | You get |
 |---|---|---|
@@ -34,14 +34,14 @@ measurements and the hover time within 3%: see the **Validation** page.
 
 If you use eMultiSizer or its results, please cite the paper:
 
-E. L. de Angelis, F. Giulietti, G. Rossetti, G. Bellani, *Performance analysis and optimal sizing
+de Angelis E. L., Giulietti F., Rossetti G., Bellani G., *Performance analysis and optimal sizing
 of electric multirotors*, Aerospace Science and Technology 118 (2021) 107057,
 <https://doi.org/10.1016/j.ast.2021.107057>.
 
 If the software itself had a part in your work (results computed or reproduced with it, its code
 reused or extended), please cite it as well:
 
-E. Costantini, *eMultiSizer: an open-source tool for the optimal sizing of electric multirotors*,
+Costantini E., *eMultiSizer: an open-source tool for the optimal sizing of electric multirotors*,
 software, version 0.1.0, Flight Mechanics Laboratory, University of Bologna, 2026,
 <https://github.com/fml-unibo/eMultiSizer>.
 
