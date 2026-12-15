@@ -152,6 +152,16 @@
     document.getElementById('copybib-sw').addEventListener('click', (e) => copy(softwareBibtex(), e.currentTarget));
   }
 
+  // visit counter (config.js ANALYTICS): only on the published site, never locally or from disk
+  const A = CFG.ANALYTICS;
+  if (A && A.goatcounter && location.hostname === A.host) {
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://gc.zgo.at/count.js';
+    s.dataset.goatcounter = A.goatcounter;
+    document.head.appendChild(s);
+  }
+
   // offline use (sw.js): on the published site; on a local server only if asked
   // (localStorage 'ems-sw' = '1'), so that edits show at once while developing
   const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);

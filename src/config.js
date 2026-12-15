@@ -43,6 +43,10 @@
       DOI: '10.5281/zenodo.25235148',
     },
 
+    // visit counter (GoatCounter: no cookies, no personal data), only on the published site;
+    // null switches it off. One GoatCounter site counts the lab page and all its tools.
+    ANALYTICS: { goatcounter: 'https://fml-unibo.goatcounter.com/count', host: 'fml-unibo.github.io' },
+
     // repository of eMultiSizer (with TODO or OWNER here the footer shows no link)
     REPO_URL: 'https://github.com/fml-unibo/eMultiSizer',
   };
