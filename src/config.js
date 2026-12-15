@@ -39,8 +39,8 @@
       bibAuthors: ['Costantini, Elia'],
       title: 'eMultiSizer: an open-source tool for the optimal sizing of electric multirotors',
       year: 2026,
-      // DOI of the release on Zenodo, once there is one (e.g. '10.5281/zenodo.1234567')
-      DOI: null,
+      // concept DOI on Zenodo ("cite all versions": always resolves to the latest release)
+      DOI: '10.5281/zenodo.25235148',
     },
 
     // repository of eMultiSizer (with TODO or OWNER here the footer shows no link)

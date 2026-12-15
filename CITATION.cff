@@ -17,6 +17,7 @@ license: BSD-3-Clause
 repository-code: "https://github.com/fml-unibo/eMultiSizer"
 url: "https://fml-unibo.github.io/eMultiSizer/"
 date-released: 2026-12-15
+doi: 10.5281/zenodo.25235148
 keywords:
   - multirotor
   - hover endurance

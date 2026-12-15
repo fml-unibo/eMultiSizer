@@ -5,7 +5,7 @@
  * Bump CACHE when the list of FILES changes.
  */
 'use strict';
-const CACHE = 'emultisizer-7';
+const CACHE = 'emultisizer-8';
 const FILES = [
   './', 'index.html', 'validation.html', 'cite.html', 'manifest.webmanifest', 'LICENSE', 'CITATION.cff',
   'src/config.js', 'src/numeric.js', 'src/multisizer.js', 'src/plot.js', 'src/chrome.js', 'src/app.js', 'src/validation-page.js', 'src/style.css',

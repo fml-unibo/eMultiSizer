@@ -1,5 +1,7 @@
 # eMultiSizer
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25235148.svg)](https://doi.org/10.5281/zenodo.25235148)
+
 **Designing an electric drone? Find out how long it will hover, how much it can carry and which battery to fit, before you build it.**
 
 eMultiSizer gives the hover time, maximum payload, lightest battery for a required flight time and battery of longest endurance of a battery-powered multirotor, in your browser, free and open source. By the Flight Mechanics Laboratory, University of Bologna.
@@ -42,16 +44,16 @@ If the software itself had a part in your work (results computed or reproduced w
 reused or extended), please cite it as well:
 
 Costantini E., *eMultiSizer: an open-source tool for the optimal sizing of electric multirotors*,
-software, version 0.1.0, Flight Mechanics Laboratory, University of Bologna, 2026,
-<https://github.com/fml-unibo/eMultiSizer>.
+software, Flight Mechanics Laboratory, University of Bologna, 2026, <https://doi.org/10.5281/zenodo.25235148>.
 
 ```bibtex
 @misc{Costantini2026eMultiSizer,
   author = {Costantini, Elia},
   title  = {{eMultiSizer}: an open-source tool for the optimal sizing of electric multirotors},
-  note   = {Software, version 0.1.0, Flight Mechanics Laboratory, University of Bologna},
+  note   = {Software, Flight Mechanics Laboratory, University of Bologna},
   year   = {2026},
-  url    = {https://github.com/fml-unibo/eMultiSizer}
+  url    = {https://doi.org/10.5281/zenodo.25235148},
+  doi    = {10.5281/zenodo.25235148}
 }
 ```
 
