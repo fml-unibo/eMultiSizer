@@ -1,0 +1,14 @@
+{
+  "name": "emultisizer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "eMultiSizer: hover endurance and best battery of battery-powered multirotors in the browser",
+  "scripts": {
+    "test": "node --test test/",
+    "start": "python3 -m http.server 8000"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "BSD-3-Clause"
+}

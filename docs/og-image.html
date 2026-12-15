@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!--
+  Source of assets/og-image.png, the preview of the links to eMultiSizer
+  (LinkedIn, WhatsApp, Teams, X...). The right half is the live page in a frame.
+
+    python3 -m http.server 8793          # in the repository, in another shell
+    google-chrome --headless=new --hide-scrollbars --window-size=1200,630 \
+      --virtual-time-budget=4000 --screenshot=assets/og-image.png \
+      http://localhost:8793/docs/og-image.html
+-->
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400 600; src: url("../assets/fonts/ibm-plex-sans-latin.woff2"); }
+@font-face { font-family: "IBM Plex Serif"; font-weight: 400; src: url("../assets/fonts/ibm-plex-serif-latin-400.woff2"); }
+html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+body { display: flex; background: #e9eef4; font-family: "IBM Plex Sans", sans-serif; -webkit-font-smoothing: antialiased; }
+.side { box-sizing: border-box; width: 440px; padding: 48px 44px; color: #fff; display: flex; flex-direction: column;
+  background: radial-gradient(ellipse 90% 60% at 30% 45%, rgba(52,184,240,.18), transparent 70%), linear-gradient(160deg, #0f355f, #174a82 60%, #0f355f); }
+.side img { width: 104px; height: auto; }
+h1 { margin: 56px 0 0; font: 400 60px/1.05 "IBM Plex Serif", serif; letter-spacing: -.01em; }
+.lead { margin: 20px 0 0; font-size: 24px; line-height: 1.35; color: #dbe6f3; }
+.facts { margin-top: auto; font-size: 18px; line-height: 1.5; color: #b7cbe2; }
+.facts b { color: #fff; font-weight: 500; }
+.shot { flex: 1; display: flex; align-items: center; justify-content: center; }
+/* the results panel of the page: x 462-1398, y 340-1075 of a 1440 px wide window */
+.frame { width: 702px; height: 551px; overflow: hidden; border-radius: 14px; box-shadow: 0 12px 40px rgba(15,53,95,.22); position: relative; }
+.frame iframe { position: absolute; left: 0; top: 0; width: 1440px; height: 1150px; border: 0;
+  transform-origin: 0 0; transform: scale(.75) translate(-462px, -340px); }
+</style></head>
+<body>
+  <div class="side">
+    <img src="../assets/logo_lab_light.svg" alt="">
+    <h1>eMultiSizer</h1>
+    <p class="lead">Hover time, maximum payload and best battery of electric multirotors</p>
+    <p class="facts"><b>Free, open source, in the browser</b><br>Within 3% of the measured hover time<br>Flight Mechanics Laboratory<br>University of Bologna</p>
+  </div>
+  <div class="shot"><div class="frame"><iframe src="../index.html" scrolling="no"></iframe></div></div>
+</body></html>

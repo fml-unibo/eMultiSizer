@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eMultiSizer: hover endurance and best battery of electric multirotors</title>
+<meta name="description" content="Hover endurance, maximum payload and best battery of battery-powered multirotors with the model of de Angelis et al. (Aerospace Science and Technology, 2021). Runs in the browser, no installation.">
+<link rel="canonical" href="https://fml-unibo.github.io/eMultiSizer/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="eMultiSizer, Flight Mechanics Laboratory">
+<meta property="og:title" content="eMultiSizer: hover endurance and best battery of electric multirotors">
+<meta property="og:description" content="Hover endurance, maximum payload and best battery of battery-powered multirotors with the model of de Angelis et al. (Aerospace Science and Technology, 2021). Runs in the browser, no installation.">
+<meta property="og:url" content="https://fml-unibo.github.io/eMultiSizer/">
+<meta property="og:image" content="https://fml-unibo.github.io/eMultiSizer/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="eMultiSizer: hover time against battery capacity of an electric multirotor, with the best battery">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/logo_lab.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#133f72">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('ems-theme'); } catch (e) {}
+    if (!t) t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<link rel="preload" href="assets/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body data-page="sizing">
+<header id="site-header"></header>
+
+<main class="wrap">
+  <h2 class="ask" id="ask">What do you want to find out?</h2>
+  <div class="qbar" role="radiogroup" aria-labelledby="ask">
+    <label class="qopt"><input type="radio" name="question" value="1" checked>
+      <svg class="qicon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/></svg>
+      <span class="qtext"><span class="qname">Hover time</span><span class="qflow">multirotor + battery &rarr; endurance</span></span>
+    </label>
+    <label class="qopt"><input type="radio" name="question" value="2">
+      <svg class="qicon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-1.6 11H6.6z"/><path d="M9 9a3 3 0 0 1 6 0"/></svg>
+      <span class="qtext"><span class="qname">Maximum payload</span><span class="qflow">multirotor + battery + time &rarr; payload</span></span>
+    </label>
+    <label class="qopt"><input type="radio" name="question" value="3">
+      <svg class="qicon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="17" height="10" rx="2"/><path d="M22 10.5v3M6.5 10v4M10.5 10v4"/></svg>
+      <span class="qtext"><span class="qname">Lightest battery</span><span class="qflow">multirotor + time &rarr; battery</span></span>
+    </label>
+    <label class="qopt"><input type="radio" name="question" value="4">
+      <svg class="qicon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18"/><path d="M4 17c3-9 13-9 16 0"/><circle cx="12" cy="9.5" r="1.6"/></svg>
+      <span class="qtext"><span class="qname">Best battery</span><span class="qflow">multirotor &rarr; battery of longest hover</span></span>
+    </label>
+  </div>
+  <p id="qdesc" class="qdesc"></p>
+
+  <div class="grid">
+    <form id="inputs" class="panel form" autocomplete="off" novalidate>
+      <div class="examples" id="examples">
+        <label for="example">Start from</label>
+        <div class="inp"><select id="example"><option value="">your own values</option></select></div>
+      </div>
+      <fieldset data-group="mission">
+        <legend>Mission</legend>
+        <div class="field" data-f="t_req">
+          <label for="t_req">Required hover time <span class="req">*</span></label>
+          <div class="inp"><input id="t_req" type="number" step="any" min="0" value="12"><span class="unit">min</span></div>
+        </div>
+      </fieldset>
+
+      <fieldset data-group="payload">
+        <legend>Payload</legend>
+        <div class="field" data-f="m_pl">
+          <label for="m_pl">Payload mass</label>
+          <div class="inp"><input id="m_pl" type="number" step="any" min="0" value="0"><span class="unit">kg</span></div>
+        </div>
+        <div class="field" data-f="P_pl">
+          <span class="lab"><label for="P_pl">Payload power</label><button type="button" class="tip" data-tip="Electric power drawn by the payload (camera, sensors)." aria-label="About: Electric power drawn by the payload (camera, sensors)."></button></span>
+          <div class="inp"><input id="P_pl" type="number" step="any" min="0" value="0"><span class="unit">W</span></div>
+        </div>
+      </fieldset>
+
+      <fieldset data-group="vehicle">
+        <legend>Multirotor</legend>
+        <div class="field" data-f="m_empty">
+          <span class="lab"><label for="m_empty">Empty mass <span class="req">*</span></label><button type="button" class="tip" data-tip="Frame, motors, ESCs, propellers and avionics, without battery and payload." aria-label="About: Frame, motors, ESCs, propellers and avionics, without battery and payload."></button></span>
+          <div class="inp"><input id="m_empty" type="number" step="any" min="0" value="1.9" placeholder="required"><span class="unit">kg</span></div>
+        </div>
+        <div class="field" data-f="N">
+          <label for="N">Number of rotors <span class="req">*</span></label>
+          <div class="inp"><input id="N" type="number" step="1" min="1" value="6"><span class="unit">&nbsp;</span></div>
+        </div>
+        <div class="field" data-f="D">
+          <label for="D">Propeller diameter <span class="req">*</span></label>
+          <div class="inp"><input id="D" type="number" step="any" min="0" value="10"><span class="unit">in</span></div>
+        </div>
+        <div class="field" data-f="pitch">
+          <span class="lab"><label for="pitch">Propeller pitch <span class="req">*</span></label><button type="button" class="tip" data-tip="Nominal pitch of the manufacturer: a 10 x 4.5 propeller has diameter 10 in and pitch 4.5 in." aria-label="About: Nominal pitch of the manufacturer: a 10 x 4.5 propeller has diameter 10 in and pitch 4.5 in."></button></span>
+          <div class="inp"><input id="pitch" type="number" step="any" min="0" value="4.5"><span class="unit">in</span></div>
+        </div>
+        <div class="field" data-f="eta_e">
+          <span class="lab"><label for="eta_e">Motor + ESC efficiency</label><button type="button" class="tip" data-tip="Electric power to shaft power, at hover. From the motor data or a propulsion calculator; 0.56-0.88 in the cases of the paper. Left empty: 0.75." aria-label="About: Electric power to shaft power, at hover. From the motor data or a propulsion calculator; 0.56-0.88 in the cases of the paper. Left empty: 0.75."></button></span>
+          <div class="inp"><input id="eta_e" type="number" step="any" min="0" max="1" placeholder="auto"><span class="unit">&ndash;</span></div>
+        </div>
+        <details class="more" data-f="cbar c75 B psi phi P_av">
+          <summary>More multirotor data</summary>
+          <div class="field" data-f="cbar">
+            <span class="lab"><label for="cbar">Mean blade chord</label><button type="button" class="tip" data-tip="Left empty: 0.086 times the diameter (Table 1 of the paper)." aria-label="About: Left empty: 0.086 times the diameter (Table 1 of the paper)."></button></span>
+            <div class="inp"><input id="cbar" type="number" step="any" min="0" placeholder="auto"><span class="unit">mm</span></div>
+          </div>
+          <div class="field" data-f="c75">
+            <span class="lab"><label for="c75">Chord at 75% radius</label><button type="button" class="tip" data-tip="Left empty: 0.084 times the diameter (Table 1 of the paper)." aria-label="About: Left empty: 0.084 times the diameter (Table 1 of the paper)."></button></span>
+            <div class="inp"><input id="c75" type="number" step="any" min="0" placeholder="auto"><span class="unit">mm</span></div>
+          </div>
+          <div class="field" data-f="B">
+            <label for="B">Blades per propeller</label>
+            <div class="inp"><input id="B" type="number" step="1" min="1" value="2"><span class="unit">&nbsp;</span></div>
+          </div>
+          <div class="field" data-f="psi">
+            <label for="psi">Rotor dihedral angle</label>
+            <div class="inp"><input id="psi" type="number" step="any" value="0"><span class="unit">deg</span></div>
+          </div>
+          <div class="field" data-f="phi">
+            <label for="phi">Rotor tilt angle</label>
+            <div class="inp"><input id="phi" type="number" step="any" value="0"><span class="unit">deg</span></div>
+          </div>
+          <div class="field" data-f="P_av">
+            <label for="P_av">Avionics power</label>
+            <div class="inp"><input id="P_av" type="number" step="any" min="0" value="5"><span class="unit">W</span></div>
+          </div>
+        </details>
+      </fieldset>
+
+      <fieldset data-group="battery">
+        <legend>Battery</legend>
+        <div class="field" data-f="Ns C0" style="grid-template-columns: 1fr 208px">
+          <span class="lab"><label for="Ns">LiPo battery <span class="req">*</span></label><button type="button" class="tip" data-tip="Number of cells in series and nominal capacity." aria-label="About: Number of cells in series and nominal capacity."></button></span>
+          <div class="battery">
+            <span class="inp" data-f="Ns"><input id="Ns" type="number" step="1" min="1" value="4" aria-label="Cells in series"><span class="unit">S</span></span>
+            <span class="inp" data-f="C0"><input id="C0" type="number" step="any" min="0" value="9" aria-label="Capacity [Ah]"><span class="unit">Ah</span></span>
+          </div>
+        </div>
+        <details class="more" data-f="K e_b">
+          <summary>More battery data</summary>
+          <div class="field" data-f="K">
+            <span class="lab"><label for="K">Usable capacity</label><button type="button" class="tip" data-tip="Part of the nominal capacity used in flight." aria-label="About: Part of the nominal capacity used in flight."></button></span>
+            <div class="inp"><input id="K" type="number" step="any" min="0" max="100" value="80"><span class="unit">%</span></div>
+          </div>
+          <div class="field" data-f="e_b">
+            <span class="lab"><label for="e_b">Battery specific energy</label><button type="button" class="tip" data-tip="Nominal energy per kg of battery. Left empty: 165 Wh/kg (Tattu 4S 9 Ah, Section 5.2.2 of the paper)." aria-label="About: Nominal energy per kg of battery. Left empty: 165 Wh/kg (Tattu 4S 9 Ah, Section 5.2.2 of the paper)."></button></span>
+            <div class="inp"><input id="e_b" type="number" step="any" min="0" placeholder="auto"><span class="unit">Wh/kg</span></div>
+          </div>
+        </details>
+      </fieldset>
+
+      <details class="more env" data-f="h T">
+        <summary>Conditions <span class="hint" id="env-summary">sea level, 20 &deg;C</span></summary>
+        <div class="field" data-f="h">
+          <label for="h">Altitude</label>
+          <div class="inp"><input id="h" type="number" step="any" value="0"><span class="unit">m</span></div>
+        </div>
+        <div class="field" data-f="T">
+          <label for="T">Temperature</label>
+          <div class="inp"><input id="T" type="number" step="any" value="20"><span class="unit">&deg;C</span></div>
+        </div>
+      </details>
+
+      <div class="buttons">
+        <button id="compute" type="submit" class="primary">Compute</button>
+        <button id="reset" type="button" title="Back to the starting values">Reset</button>
+        <p class="live-hint" id="livehint"><span class="dot" aria-hidden="true"></span>Results update as you type</p>
+      </div>
+      <p class="hint"><span class="req">*</span> required &middot; <span class="auto-chip">auto</span> fields get the default of the model</p>
+    </form>
+
+    <section id="results" class="panel results" aria-labelledby="res-title">
+      <div class="res-bar">
+        <div class="res-title">
+          <h2 id="res-title">Results</h2>
+          <a href="#warnings" id="warnchip" class="warnchip" hidden></a>
+        </div>
+        <div class="res-actions">
+          <button id="keepref" type="button" disabled title="Keep this result to compare the next ones with it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18l-5-4-5 4z"/></svg><span>Keep as reference</span></button>
+          <button id="link" type="button" title="Copy a link that reopens these inputs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>Copy link</span></button>
+          <details class="menu" id="exportmenu">
+            <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Export</span></summary>
+            <div class="menu-list">
+              <button id="copy" type="button" disabled>Copy results as text</button>
+              <button id="csv" type="button" disabled>Download CSV</button>
+              <button id="print" type="button" disabled>Print or save as PDF</button>
+            </div>
+          </details>
+        </div>
+      </div>
+      <div id="headline" class="headline" role="status" aria-atomic="true"></div>
+      <div id="print-sheet" class="print-sheet"></div>
+      <div id="refnote" class="refnote" hidden></div>
+      <div id="stale" class="stale-note" hidden>Inputs changed: press <b>Compute</b> to update.</div>
+      <div class="result-body">
+        <div id="keys" class="keys"></div>
+        <figure class="chart"><svg id="chart" role="img" aria-label="Result chart"></svg></figure>
+        <div id="tabs" class="tabs" role="tablist" aria-label="Outputs" hidden>
+          <button type="button" role="tab" id="tab-details" aria-controls="details" aria-selected="true">Outputs</button>
+          <button type="button" role="tab" id="tab-breakdown" aria-controls="breakdown" aria-selected="false" tabindex="-1">Power and mass</button>
+          <button type="button" role="tab" id="tab-props" aria-controls="props" aria-selected="false" tabindex="-1">Other propellers</button>
+        </div>
+        <div id="details" class="kv" role="tabpanel" aria-labelledby="tab-details"></div>
+        <div id="breakdown" class="breakdown" role="tabpanel" aria-labelledby="tab-breakdown" hidden></div>
+        <div id="props" class="props" role="tabpanel" aria-labelledby="tab-props" hidden></div>
+      </div>
+      <div id="warnings" class="notes" hidden></div>
+    </section>
+  </div>
+
+  <a href="#results" id="peek" class="peek" hidden><span id="peek-text"></span><span class="peek-go">Results &darr;</span></a>
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="src/config.js"></script>
+<script src="src/numeric.js"></script>
+<script src="src/multisizer.js"></script>
+<script src="src/plot.js"></script>
+<script src="src/chrome.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>

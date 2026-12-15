@@ -1,0 +1,51 @@
+# Citation metadata of eMultiSizer (https://citation-file-format.github.io).
+# TODO at the release: set "date-released" and, with Zenodo, "doi".
+cff-version: 1.2.0
+message: >-
+  If you use eMultiSizer, please cite the paper that describes and validates
+  its model (under "references" below) and, if the software itself had a part
+  in your work, the software as well (this citation).
+type: software
+title: "eMultiSizer: an open-source tool for the optimal sizing of electric multirotors"
+abstract: >-
+  Browser tool for the hover performance of battery-powered multirotors: hover
+  time, maximum payload, battery for a required time and battery of maximum
+  endurance, from momentum and blade-element theory with an experimental
+  figure-of-merit model of small propellers and a constant-power battery
+  discharge law.
+version: 0.1.0
+license: BSD-3-Clause
+repository-code: "https://github.com/fml-unibo/eMultiSizer"
+url: "https://fml-unibo.github.io/eMultiSizer/"
+keywords:
+  - multirotor
+  - hover endurance
+  - battery sizing
+  - electric propulsion
+authors:
+  - family-names: Costantini
+    given-names: Elia
+    orcid: "https://orcid.org/0000-0003-1379-3823"
+    affiliation: "University of Bologna, Department of Industrial Engineering (DIN), CIRI Aerospace, Forlì, Italy"
+# the paper of the model (GitHub shows only the citation of the software)
+references:
+  - type: article
+    title: "Performance analysis and optimal sizing of electric multirotors"
+    journal: Aerospace Science and Technology
+    publisher:
+      name: Elsevier
+    volume: 118
+    start: 107057
+    year: 2021
+    doi: 10.1016/j.ast.2021.107057
+    authors:
+      - family-names: de Angelis
+        given-names: Emanuele Luigi
+        orcid: "https://orcid.org/0000-0002-7164-5346"
+      - family-names: Giulietti
+        given-names: Fabrizio
+        orcid: "https://orcid.org/0000-0002-0715-4200"
+      - family-names: Rossetti
+        given-names: Gianluca
+      - family-names: Bellani
+        given-names: Gabriele

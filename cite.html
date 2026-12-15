@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eMultiSizer: how to cite</title>
+<meta name="description" content="How to cite eMultiSizer and the paper that describes its model.">
+<link rel="canonical" href="https://fml-unibo.github.io/eMultiSizer/cite.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="eMultiSizer, Flight Mechanics Laboratory">
+<meta property="og:title" content="eMultiSizer: how to cite">
+<meta property="og:description" content="How to cite eMultiSizer and the paper that describes its model.">
+<meta property="og:url" content="https://fml-unibo.github.io/eMultiSizer/cite.html">
+<meta property="og:image" content="https://fml-unibo.github.io/eMultiSizer/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="eMultiSizer: hover time against battery capacity of an electric multirotor, with the best battery">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/logo_lab.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#133f72">
+<script>
+  // theme before the first paint: the user's choice, else the system one
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('ems-theme'); } catch (e) {}
+    if (!t) t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<link rel="preload" href="assets/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body data-page="cite">
+<header id="site-header"></header>
+
+<main class="wrap narrow">
+  <section class="panel">
+    <h2>The paper</h2>
+    <p><b>If you use eMultiSizer or its results, please cite the paper</b> that describes and validates the model:</p>
+    <p id="cite-text" class="ref big"></p>
+    <pre id="bibtex"></pre>
+    <div class="buttons"><button id="copybib" type="button" class="primary">Copy BibTeX</button></div>
+  </section>
+
+  <section class="panel">
+    <h2>The software</h2>
+    <p>If the software itself had a part in your work (results computed or reproduced with it, its
+      code reused or extended), <b>please cite it as well</b>:</p>
+    <p id="cite-sw-text" class="ref big"></p>
+    <pre id="bibtex-sw"></pre>
+    <div class="buttons"><button id="copybib-sw" type="button" class="primary">Copy BibTeX</button></div>
+    <p class="muted">The same two citations are in the <code>CITATION.cff</code> file of the repository
+      (on GitHub: "Cite this repository").</p>
+  </section>
+
+  <section class="panel">
+    <h2>Licenses</h2>
+    <ul class="plain">
+      <li>Code: <a href="LICENSE">BSD-3-Clause</a>. The logo of the Flight Mechanics Laboratory and the names
+        "Flight Mechanics Laboratory" and "eMultiSizer" are excluded: all rights reserved.</li>
+    </ul>
+  </section>
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="src/config.js"></script>
+<script src="src/chrome.js"></script>
+</body>
+</html>

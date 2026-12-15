@@ -1,0 +1,8 @@
+node_modules/
+.DS_Store
+Thumbs.db
+*.asv
+_site/
+
+# maintainer notes, kept local
+docs/development.md
