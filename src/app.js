@@ -132,6 +132,7 @@
     for (const k of ['N', 'Ns', 'B']) {
       if (v[k] !== undefined && !(Number.isInteger(v[k]) && v[k] >= 1)) throw new Error(`${LABELS[k]} must be a whole number, 1 or more.`);
     }
+    if (v.Ns > 6) throw new Error('Cells in series: at most 6. The battery law of the paper is fitted on 1S-6S packs.');
     for (const k of ['m_empty', 'D', 'pitch', 'C0', 'cbar', 'c75', 'eta_e', 'e_b', 'K', 't_req']) {
       if (v[k] !== undefined && !(v[k] > 0)) throw new Error(`${LABELS[k]} must be positive.`);
     }
@@ -176,7 +177,9 @@
         throw new Error(`${bad.replace(/: the model is not valid here\./, '.')} The model is not valid for these inputs: ` +
           'the propellers are too small for this mass, or an input is mistyped.');
       }
-      current = { show };
+      // what the exports quote: the inputs and the link of this computation, not of the form as it is later
+      const snap = { q, link: location.href, inputs: USE[q].map((id) => [id, $(id).value.trim()]) };
+      current = { show, snap };
       show();
     } catch (err) {
       clearResults('<b>Cannot compute:</b> ' + esc(err.message));
@@ -329,7 +332,7 @@
     peek();
     const tmp = document.createElement('div');
     tmp.innerHTML = head;
-    last = { head: tmp.textContent, rows: groups.flatMap((gr) => gr.rows), warnings };
+    last = { head: tmp.textContent, rows: groups.flatMap((gr) => gr.rows), warnings, snap: current.snap };
   }
 
   // ------------------------------------------------------------ chart, reference
@@ -481,17 +484,17 @@
 
   // ------------------------------------------------------------ export
   function resultText() {
-    const lines = [`${CFG.APP_NAME} ${CFG.VERSION}: ${QUESTIONS[question()].title}`, '', last.head, ''];
+    const lines = [`${CFG.APP_NAME} ${CFG.VERSION}: ${QUESTIONS[last.snap.q].title}`, '', last.head, ''];
     last.rows.forEach(([k, x]) => lines.push(`${k}: ${typeof x === 'number' ? g4(x) : x}`));
     if (last.warnings.length) lines.push('', 'Warnings:', ...last.warnings.map((w) => '- ' + w));
-    lines.push('', `Model: ${CH.citation()}`, 'Inputs: ' + location.href);
+    lines.push('', `Model: ${CH.citation()}`, 'Inputs: ' + last.snap.link);
     return lines.join('\n');
   }
   function csvText() {
-    const q = question();
-    const rows = [[CFG.APP_NAME, CFG.VERSION], ['question', QUESTIONS[q].title], ['link', location.href], [],
+    const { q, link, inputs } = last.snap;
+    const rows = [[CFG.APP_NAME, CFG.VERSION], ['question', QUESTIONS[q].title], ['link', link], [],
       ['input', 'value', 'unit']];
-    USE[q].forEach((id) => rows.push([LABELS[id], $(id).value.trim(), UNITS[id]]));
+    inputs.forEach(([id, x]) => rows.push([LABELS[id], x, UNITS[id]]));
     rows.push([], ['result', 'value']);
     last.rows.forEach(([k, x]) => rows.push([k, x]));
     rows.push([], ['warning']);
@@ -503,7 +506,7 @@
   function downloadCsv() {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csvText()], { type: 'text/csv;charset=utf-8' }));
-    a.download = `${CFG.APP_NAME}_q${question()}.csv`;
+    a.download = `${CFG.APP_NAME}_q${last.snap.q}.csv`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
@@ -628,6 +631,8 @@
   FIELDS.forEach((id) => $(id).addEventListener('input', () => {
     if (id === 'h' || id === 'T') envSummary();
     $('example').value = '';
+    // no export until the new inputs are computed: it would pair them with the old results
+    ['copy', 'csv'].forEach((b) => { $(b).disabled = true; });
     clearTimeout(timer);
     timer = setTimeout(() => compute(), 250);
   }));
@@ -648,6 +653,8 @@
   $('copy').addEventListener('click', () => { if (last) CH.copy(resultText(), $('copy')); });
   $('csv').addEventListener('click', () => { if (last) downloadCsv(); });
   $('print').addEventListener('click', () => window.print());
+  // to the warnings without '#warnings' in the address, which holds the inputs
+  $('warnchip').addEventListener('click', (e) => { e.preventDefault(); $('warnings').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   $('link').addEventListener('click', () => { saveHash(); CH.copy(location.href, $('link')); });
   window.addEventListener('hashchange', () => { if (restore() === true) compute(); });
 

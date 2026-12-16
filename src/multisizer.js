@@ -41,8 +41,11 @@
     };
   }
 
-  /** battery_law.m: [delta, eps, beta] for Ns cells at tau degC */
+  /** battery_law.m: [delta, eps, beta] for Ns cells at tau degC; the law is fitted on 1S-6S packs */
   function battery_law(Ns, tau) {
+    if (!(Number.isInteger(Ns) && Ns >= 1 && Ns <= 6)) {
+      throw new Error(`The battery law is valid for 1 to 6 cells in series, not ${Ns}.`);
+    }
     const d0 = -0.1067 * Ns ** 3 + 0.8960 * Ns ** 2 + 2.488 * Ns + 0.6299;
     const e0 = 2.917e-4 * Ns ** 3 - 1.375e-3 * Ns ** 2 + 3.083e-3 * Ns - 1.041;
     const b0 = 0.9664, dt = tau - 23;

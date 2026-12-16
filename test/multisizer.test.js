@@ -68,3 +68,13 @@ test('cases: the same inputs as cases.m', () => {
 test('largest difference from MATLAB', () => {
   console.log(`  multisizer: largest relative difference ${worst.err.toExponential(2)} (${worst.where})`);
 });
+
+test('battery law only for 1S-6S: 4S unchanged, 12S refused', () => {
+  const v = { m_empty: 1.9, N: 6, D: 10, pitch: 4.5, C0: 9, K: 0.8, P_av: 5, T: 20 };
+  assert.equal(ms.endurance(Object.assign({}, v, { Ns: 4 })).t.toFixed(1), '18.0');
+  for (const Ns of [0, 7, 12, 4.5]) {
+    assert.throws(() => ms.endurance(Object.assign({}, v, { Ns })), /1 to 6 cells/, `Ns = ${Ns}`);
+  }
+  assert.doesNotThrow(() => ms.battery_law(1, 20));
+  assert.doesNotThrow(() => ms.battery_law(6, 20));
+});

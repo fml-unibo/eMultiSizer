@@ -136,9 +136,9 @@
       <fieldset data-group="battery">
         <legend>Battery</legend>
         <div class="field" data-f="Ns C0" style="grid-template-columns: 1fr 208px">
-          <span class="lab"><label for="Ns">LiPo battery <span class="req">*</span></label><button type="button" class="tip" data-tip="Number of cells in series and nominal capacity." aria-label="About: Number of cells in series and nominal capacity."></button></span>
+          <span class="lab"><label for="Ns">LiPo battery <span class="req">*</span></label><button type="button" class="tip" data-tip="Number of cells in series (1-6, the range of the battery law) and nominal capacity." aria-label="About: Number of cells in series (1-6, the range of the battery law) and nominal capacity."></button></span>
           <div class="battery">
-            <span class="inp" data-f="Ns"><input id="Ns" type="number" step="1" min="1" value="4" aria-label="Cells in series"><span class="unit">S</span></span>
+            <span class="inp" data-f="Ns"><input id="Ns" type="number" step="1" min="1" max="6" value="4" aria-label="Cells in series"><span class="unit">S</span></span>
             <span class="inp" data-f="C0"><input id="C0" type="number" step="any" min="0" value="9" aria-label="Capacity [Ah]"><span class="unit">Ah</span></span>
           </div>
         </div>
