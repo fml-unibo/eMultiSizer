@@ -2,10 +2,12 @@
  * sw.js - offline use of eMultiSizer. The first visit stores the whole site
  * (a couple of hundred kB); later visits are served from the browser storage
  * and updated in the background, so a new version shows at the next visit.
- * Bump CACHE when the list of FILES changes.
+ * Bump CACHE when the list of FILES changes. Both the first download and the
+ * refresh bypass the HTTP cache of the browser (GitHub Pages keeps files 10 min):
+ * otherwise a new page could be stored with an old stylesheet or script.
  */
 'use strict';
-const CACHE = 'emultisizer-9';
+const CACHE = 'emultisizer-10';
 const FILES = [
   './', 'index.html', 'validation.html', 'cite.html', 'manifest.webmanifest', 'LICENSE', 'CITATION.cff',
   'src/config.js', 'src/numeric.js', 'src/multisizer.js', 'src/plot.js', 'src/chrome.js', 'src/app.js', 'src/validation-page.js', 'src/style.css',
@@ -15,7 +17,7 @@ const FILES = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -30,7 +32,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   e.respondWith(caches.open(CACHE).then(async (c) => {
     const hit = await c.match(req, { ignoreSearch: true });
-    const net = fetch(req).then((res) => {
+    const net = fetch(req, { cache: 'no-cache' }).then((res) => {
       if (res && res.ok && res.type === 'basic') c.put(req, res.clone());
       return res;
     }).catch(() => null);
