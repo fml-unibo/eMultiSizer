@@ -481,7 +481,7 @@
     }
     const E = v.Ns * 3.7 * b.C0;
     finish(`Battery <b>${battery(v.Ns, b.C0)}</b> (${f(b.m_batt, 2)} kg, ${f(E, 0)} Wh): ${f(b.t, 1)} min of hover, ` +
-      `take-off mass ${f(b.m_to, 2)} kg.` + adviceText(a, Math.max(b.C0, a.near ? a.near.C0 : 0)), [
+      `take-off mass ${f(b.m_to, 2)} kg.` + adviceText(a, Math.max(b.C0, best.C0)), [
       { label: 'Battery', value: f(b.C0, 2), unit: 'Ah', sub: `${v.Ns}S LiPo` },
       { label: 'Battery mass', value: f(b.m_batt, 2), unit: 'kg', sub: `${f(E, 0)} Wh` },
       { label: 'Hover time', value: f(b.t, 1), unit: 'min' },
@@ -494,16 +494,15 @@
   function showBest(b, v) {
     const a = advice(v, b);
     capacityChart(v, 1.8 * b.C0, nearMark(a).concat([{ x: b.C0, y: b.t, label: 'Best battery', note: `${f(b.t, 1)} min, ${f(b.C0, 1)} Ah` }]), [], a);
-    const at90 = ms.battery_for(v, 0.9 * b.t);
+    const at90 = a.near;   // null when the search found no maximum (at its bound)
     const E = v.Ns * 3.7 * b.C0;
     finish(`Best battery <b>${battery(v.Ns, b.C0)}</b> (${f(b.m_batt, 2)} kg): <b>${f(b.t, 1)} min</b> of hover, ` +
-      `take-off mass ${f(b.m_to, 2)} kg. The maximum is flat: ${f(at90.C0, 1)} Ah (${f(at90.m_batt, 2)} kg) ` +
-      `already give 90% of it.` + adviceText({ near: null, Cthr: a.Cthr }, Math.max(b.C0, at90.C0)), [
+      `take-off mass ${f(b.m_to, 2)} kg.` + (at90 ? ` The maximum is flat: ${f(at90.C0, 1)} Ah (${f(at90.m_batt, 2)} kg) ` +
+      'already give 90% of it.' : '') + adviceText({ near: null, Cthr: a.Cthr }, b.C0), [
       { label: 'Best battery', value: f(b.C0, 1), unit: 'Ah', sub: `${v.Ns}S, ${f(b.m_batt, 2)} kg, ${f(E, 0)} Wh` },
       { label: 'Longest hover', value: f(b.t, 1), unit: 'min' },
       { label: 'Take-off mass', value: f(b.m_to, 2), unit: 'kg' },
-      { label: '90% of it with', value: f(at90.C0, 1), unit: 'Ah', sub: `${f(at90.m_batt, 2)} kg` },
-    ], [{ title: 'Best battery', rows: [['Capacity [Ah]', b.C0], ['Battery mass [kg]', b.m_batt], ['Energy [Wh]', E],
+    ].concat(at90 ? [{ label: '90% of it with', value: f(at90.C0, 1), unit: 'Ah', sub: `${f(at90.m_batt, 2)} kg` }] : []), [{ title: 'Best battery', rows: [['Capacity [Ah]', b.C0], ['Battery mass [kg]', b.m_batt], ['Energy [Wh]', E],
       ['Hover time [min]', b.t], ['Take-off mass [kg]', b.m_to], ['Battery / take-off mass', b.m_batt / b.m_to],
       ['Closed-form estimate of the take-off mass [kg] (Eq. 34)', b.W_approx / g0]]
       .concat(adviceRows({ near: null, Cthr: a.Cthr }, v, b.W)) }].concat(hoverGroups(b.r, b.c)),
