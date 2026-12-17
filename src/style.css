@@ -495,10 +495,11 @@ button.tip { padding: 0; border: 0; background: none; width: 24px; height: 24px;
 button.tip:hover { background: none; }
 button.tip::before { inset: 4px; }
 button.tip::after { left: 0; }
-.tip.open::after { opacity: 1; transform: none; }
-/* the first groups of the form sit at the top of its scroll box (Payload is the first one for the hover time): there the note opens downwards, or it is cut off */
-.form :is([data-group="mission"], [data-group="payload"]) .tip::after { bottom: auto; top: calc(100% + 8px); transform: translateY(-4px); }
-.form :is([data-group="mission"], [data-group="payload"]) :is(.tip:hover, .tip:focus, .tip.open)::after { transform: none; }
+button.tip::after { display: none; }   /* the note is .info-tip, on the page */
+.info-tip { position: fixed; z-index: 40; width: 240px; max-width: calc(100vw - 16px); pointer-events: none;
+  padding: 8px 12px; border-radius: var(--r-ctl); background: var(--ink); color: var(--panel);
+  font: 400 13px/1.45 var(--sans); box-shadow: 0 4px 16px rgb(0 0 0 / .25); }
+.info-tip[hidden] { display: none; }
 button.tip:focus:not(:focus-visible):not(.open):not(:hover)::after, button.tip.shut::after { opacity: 0; transform: translateY(4px); }
 button.tip:focus:not(:focus-visible)::before { background: var(--muted); }
 button.tip.open::before { background: var(--accent); }
@@ -570,7 +571,7 @@ a.button { display: inline-flex; align-items: center; justify-content: center; }
   body { font-size: 9.5pt; background: #fff; }
   .wrap { max-width: none; padding: 0; }
   .band-top, .ghost, .ask, .qbar, .qdesc, #inputs, .res-bar, .peek, .stale-note, .tabs, .site-footer,
-  .tip, .chart-tip, .hover, .bk-tip, .bk-hint, .casenote, .live-hint, .field-flag { display: none !important; }
+  .tip, .info-tip, .chart-tip, .hover, .bk-tip, .bk-hint, .casenote, .live-hint, .field-flag { display: none !important; }
 
   /* title and paper: the source of the model stays on the page */
   .band-main { padding: 0 0 8pt; border-bottom: 1.5pt solid var(--accent); align-items: flex-end; flex-wrap: nowrap; gap: 24pt; }

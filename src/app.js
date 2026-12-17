@@ -638,16 +638,37 @@
   document.addEventListener('click', (e) => { if (!menu.contains(e.target)) menu.open = false; });
   menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { menu.open = false; menu.querySelector('summary').focus(); } });
 
-  // info buttons: hover and focus show the text; a tap toggles it on touch screens
-  document.querySelectorAll('button.tip').forEach((b) => {
-    b.addEventListener('click', () => {
-      const open = !b.classList.contains('open');
-      b.classList.toggle('open', open);
-      b.classList.toggle('shut', !open);   // closed by a click: hover does not reopen it until the pointer leaves
+  // info buttons: hover and focus show the text; a tap toggles it on touch screens.
+  // The note lives on the page, not in the button: the form scrolls on its own and would cut it off.
+  (function infoTips() {
+    const tip = document.createElement('div');
+    tip.className = 'info-tip'; tip.hidden = true; tip.setAttribute('role', 'tooltip');
+    document.body.appendChild(tip);
+    let owner = null;
+    const show = (b) => {
+      owner = b; tip.textContent = b.dataset.tip; tip.hidden = false;
+      const r = b.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+      tip.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left - 8)) + 'px';
+      // above the button, or below it when there is no room above
+      tip.style.top = (r.top - h - 8 >= 8 ? r.top - h - 8 : r.bottom + 8) + 'px';
+    };
+    const hide = (b) => { if (!b || b === owner) { tip.hidden = true; owner = null; } };
+    document.querySelectorAll('button.tip').forEach((b) => {
+      b.addEventListener('pointerenter', () => { if (!b.classList.contains('shut')) show(b); });
+      b.addEventListener('pointerleave', () => { b.classList.remove('shut'); if (!b.classList.contains('open')) hide(b); });
+      b.addEventListener('focus', () => show(b));
+      b.addEventListener('click', () => {
+        const open = !b.classList.contains('open');
+        b.classList.toggle('open', open);
+        b.classList.toggle('shut', !open);   // closed by a click: hover does not reopen it until the pointer leaves
+        if (open) show(b); else hide(b);
+      });
+      b.addEventListener('blur', () => { b.classList.remove('open', 'shut'); hide(b); });
     });
-    b.addEventListener('pointerleave', () => b.classList.remove('shut'));
-    b.addEventListener('blur', () => b.classList.remove('open', 'shut'));
-  });
+    // the note is fixed to the window: it goes when the page or the form scrolls under it
+    window.addEventListener('scroll', () => hide(), true);
+    window.addEventListener('resize', () => hide());
+  })();
 
   // ------------------------------------------------------------ wiring
   document.querySelectorAll('input[name=question]').forEach((r) => r.addEventListener('change', () => {
