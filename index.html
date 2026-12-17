@@ -85,7 +85,7 @@
       <fieldset data-group="vehicle">
         <legend>Multirotor</legend>
         <div class="field" data-f="m_empty">
-          <span class="lab"><label for="m_empty">Empty mass <span class="req">*</span></label><button type="button" class="tip" data-tip="Frame, motors, ESCs, propellers and avionics, without battery and payload." aria-label="About: Frame, motors, ESCs, propellers and avionics, without battery and payload."></button></span>
+          <span class="lab"><label for="m_empty">Empty mass (no battery) <span class="req">*</span></label><button type="button" class="tip" data-tip="Frame, motors, ESCs, propellers and avionics, without battery and payload." aria-label="About: Frame, motors, ESCs, propellers and avionics, without battery and payload."></button></span>
           <div class="inp"><input id="m_empty" type="number" step="any" min="0" value="1.9" placeholder="required"><span class="unit">kg</span></div>
         </div>
         <div class="field" data-f="N">
@@ -103,6 +103,10 @@
         <div class="field" data-f="eta_e">
           <span class="lab"><label for="eta_e">Motor + ESC efficiency</label><button type="button" class="tip" data-tip="Electric power to shaft power, at hover. From the motor data or a propulsion calculator; 0.56-0.88 in the cases of the paper. Left empty: 0.75." aria-label="About: Electric power to shaft power, at hover. From the motor data or a propulsion calculator; 0.56-0.88 in the cases of the paper. Left empty: 0.75."></button></span>
           <div class="inp"><input id="eta_e" type="number" step="any" min="0" max="1" placeholder="auto"><span class="unit">&ndash;</span></div>
+        </div>
+        <div class="field" data-f="T_max">
+          <span class="lab"><label for="T_max">Max thrust per motor</label><button type="button" class="tip" data-tip="Static thrust of one motor with this propeller at full throttle, from the motor data sheet at this battery voltage. Given: the thrust-to-weight ratio is checked (at least 2)." aria-label="About: Static thrust of one motor with this propeller at full throttle, from the motor data sheet at this battery voltage. Given: the thrust-to-weight ratio is checked (at least 2)."></button></span>
+          <div class="inp"><input id="T_max" type="number" step="any" min="0" placeholder="none"><span class="unit">kg</span></div>
         </div>
         <details class="more" data-f="cbar c75 B psi phi P_av">
           <summary>More multirotor data</summary>

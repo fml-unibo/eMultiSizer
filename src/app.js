@@ -11,9 +11,9 @@
   const $ = (id) => document.getElementById(id);
   const g0 = ms.baseline().g0;
 
-  const FIELDS = ['t_req', 'm_pl', 'P_pl', 'm_empty', 'N', 'D', 'pitch', 'eta_e', 'cbar', 'c75', 'B', 'psi', 'phi',
+  const FIELDS = ['t_req', 'm_pl', 'P_pl', 'm_empty', 'N', 'D', 'pitch', 'eta_e', 'T_max', 'cbar', 'c75', 'B', 'psi', 'phi',
     'P_av', 'Ns', 'C0', 'K', 'e_b', 'h', 'T'];
-  const FRAME = ['m_empty', 'N', 'D', 'pitch', 'eta_e', 'cbar', 'c75', 'B', 'psi', 'phi', 'P_av', 'Ns', 'K', 'e_b', 'h', 'T'];
+  const FRAME = ['m_empty', 'N', 'D', 'pitch', 'eta_e', 'T_max', 'cbar', 'c75', 'B', 'psi', 'phi', 'P_av', 'Ns', 'K', 'e_b', 'h', 'T'];
   const USE = {
     1: ['m_pl', 'P_pl', 'C0'].concat(FRAME),
     2: ['t_req', 'P_pl', 'C0'].concat(FRAME),
@@ -23,12 +23,12 @@
   const REQUIRED = { 1: ['m_empty', 'N', 'D', 'pitch', 'Ns', 'C0'], 2: ['m_empty', 'N', 'D', 'pitch', 'Ns', 'C0', 't_req'],
     3: ['m_empty', 'N', 'D', 'pitch', 'Ns', 't_req'], 4: ['m_empty', 'N', 'D', 'pitch', 'Ns'] };
   const DEFAULTS = { m_pl: 0, P_pl: 0, B: 2, psi: 0, phi: 0, h: 0, T: 20 };
-  const LABELS = { t_req: 'Required hover time', m_pl: 'Payload mass', P_pl: 'Payload power', m_empty: 'Empty mass',
-    N: 'Number of rotors', D: 'Propeller diameter', pitch: 'Propeller pitch', eta_e: 'Motor + ESC efficiency',
+  const LABELS = { t_req: 'Required hover time', m_pl: 'Payload mass', P_pl: 'Payload power', m_empty: 'Empty mass (no battery)',
+    N: 'Number of rotors', D: 'Propeller diameter', pitch: 'Propeller pitch', eta_e: 'Motor + ESC efficiency', T_max: 'Max thrust per motor',
     cbar: 'Mean blade chord', c75: 'Chord at 75% radius', B: 'Blades per propeller', psi: 'Rotor dihedral angle',
     phi: 'Rotor tilt angle', P_av: 'Avionics power', Ns: 'Cells in series', C0: 'Battery capacity',
     K: 'Usable capacity', e_b: 'Battery specific energy', h: 'Altitude', T: 'Temperature' };
-  const UNITS = { t_req: 'min', m_pl: 'kg', P_pl: 'W', m_empty: 'kg', N: '-', D: 'in', pitch: 'in', eta_e: '-',
+  const UNITS = { t_req: 'min', m_pl: 'kg', P_pl: 'W', m_empty: 'kg', N: '-', D: 'in', pitch: 'in', eta_e: '-', T_max: 'kg',
     cbar: 'mm', c75: 'mm', B: '-', psi: 'deg', phi: 'deg', P_av: 'W', Ns: '-', C0: 'Ah', K: '%', e_b: 'Wh/kg',
     h: 'm', T: 'degC' };
   const QUESTIONS = {
@@ -133,7 +133,7 @@
       if (v[k] !== undefined && !(Number.isInteger(v[k]) && v[k] >= 1)) throw new Error(`${LABELS[k]} must be a whole number, 1 or more.`);
     }
     if (v.Ns > 6) throw new Error('Cells in series: at most 6. The battery law of the paper is fitted on 1S-6S packs.');
-    for (const k of ['m_empty', 'D', 'pitch', 'C0', 'cbar', 'c75', 'eta_e', 'e_b', 'K', 't_req']) {
+    for (const k of ['m_empty', 'D', 'pitch', 'C0', 'cbar', 'c75', 'eta_e', 'T_max', 'e_b', 'K', 't_req']) {
       if (v[k] !== undefined && !(v[k] > 0)) throw new Error(`${LABELS[k]} must be positive.`);
     }
     if (v.eta_e !== undefined && v.eta_e > 1) throw new Error('The motor + ESC efficiency must be between 0 and 1.');
@@ -381,22 +381,48 @@
   }
 
   /** hover time against capacity, with markers */
-  function capacityChart(v, Cmax, markers, hlines) {
+  /** the advice next to the best battery: the smallest one with 90% of its hover time, and the thrust limit */
+  function advice(v, best) {
+    const near = best.at_bound ? null : ms.battery_for(v, 0.9 * best.t);
+    return { near: near && near.feasible ? near : null, Cthr: ms.max_battery_for_thrust(v) };
+  }
+  const nearMark = (a) => (a.near ? [{ x: a.near.C0, y: a.near.t, shape: 'dot', label: '90% of best',
+    note: `${f(a.near.t, 1)} min, ${f(a.near.C0, 1)} Ah` }] : []);
+  /** sentences of the advice, for the headline */
+  function adviceText(a, Cbig) {
+    let s = a.near ? ` ${f(a.near.C0, 1)} Ah (${f(a.near.m_batt, 2)} kg) already give 90% of the longest hover.` : '';
+    if (a.Cthr === 0) s += ' Even without battery the thrust-to-weight ratio is below 2.';
+    else if (Number.isFinite(a.Cthr) && Cbig > a.Cthr) s += ` Above ${f(a.Cthr, 1)} Ah the thrust-to-weight ratio falls below 2.`;
+    return s;
+  }
+  /** rows of the advice, for the details */
+  function adviceRows(a, v, W) {
+    const rows = a.near ? [['90% of the longest hover with [Ah]', a.near.C0]] : [];
+    if (Number.isFinite(a.Cthr)) {
+      rows.push(['Thrust-to-weight ratio [-]', v.N * v.T_max * g0 / W]);
+      if (a.Cthr > 0) rows.push(['Thrust-to-weight 2 up to [Ah]', a.Cthr]);
+    }
+    return rows;
+  }
+
+  function capacityChart(v, Cmax, markers, hlines, a) {
     const s = ms.sweep(v, ms._util.linspace(0, Cmax, 241));
+    const vlines = a && a.Cthr > 0 && a.Cthr < Cmax ? [{ x: a.Cthr, label: 'T/W = 2' }] : [];
     chart({
       title: 'Hover time against battery capacity',
-      series: [{ x: s.C0, y: s.t, label: 'Hover time' }], markers, hlines: hlines || [],
+      series: [{ x: s.C0, y: s.t, label: 'Hover time' }], markers, hlines: hlines || [], vlines,
       xlabel: `Battery capacity [Ah] (${v.Ns}S)`, ylabel: 'Hover time [min]', xlim: [0, Cmax],
     });
   }
 
   function showEndurance(e, v) {
-    const best = ms.best_battery(v);
+    const best = ms.best_battery(v), a = advice(v, best);
     capacityChart(v, Math.max(1.6 * best.C0, 1.2 * v.C0), [
-      { x: v.C0, y: e.t, label: 'Your battery', note: `${f(e.t, 1)} min` },
-      { x: best.C0, y: best.t, shape: 'square', label: 'Best battery', note: `${f(best.t, 1)} min, ${f(best.C0, 1)} Ah` }]);
+      { x: v.C0, y: e.t, label: 'Your battery', note: `${f(e.t, 1)} min` }].concat(nearMark(a), [
+      { x: best.C0, y: best.t, shape: 'square', label: 'Best battery', note: `${f(best.t, 1)} min, ${f(best.C0, 1)} Ah` }]), [], a);
     finish(`Hover time <b>${f(e.t, 1)} min</b> with ${battery(v.Ns, v.C0)}; take-off mass ${f(e.m_to, 2)} kg. ` +
-      `The longest hover of this frame is ${f(best.t, 1)} min, with ${f(best.C0, 1)} Ah.`, [
+      `The longest hover of this frame is ${f(best.t, 1)} min, with ${f(best.C0, 1)} Ah.` +
+      adviceText(a, Math.max(best.C0, v.C0)), [
       { label: 'Hover time', value: f(e.t, 1), unit: 'min' },
       { label: 'Battery power', value: f(e.Pb, 0), unit: 'W', sub: `${f(e.I, 1)} A, ${f(e.C_rate, 1)} C` },
       { label: 'Take-off mass', value: f(e.m_to, 2), unit: 'kg', sub: `battery ${f(e.m_batt, 2)} kg` },
@@ -404,7 +430,7 @@
     ], [
       { title: 'Performance', rows: [['Hover time [min]', e.t], ['Take-off mass [kg]', e.m_to],
         ['Battery', battery(v.Ns, v.C0)], ['Battery mass [kg]', e.m_batt], ['Battery energy [Wh]', e.E_batt],
-        ['Battery current [A]', e.I], ['Discharge rate [C]', e.C_rate]] },
+        ['Battery current [A]', e.I], ['Discharge rate [C]', e.C_rate]].concat(adviceRows(a, v, e.W)) },
     ].concat(hoverGroups(e.r, e.c)), e.warnings, e.r, e.c, v, [v.m_empty, e.m_batt, v.m_pl]);
   }
 
@@ -439,46 +465,48 @@
   }
 
   function showBattery(b, v) {
-    const best = b.best;
-    const marks = [{ x: best.C0, y: best.t, shape: 'square', label: 'Best battery', note: `${f(best.t, 1)} min` }];
+    const best = b.best, a = advice(v, best);
+    const marks = nearMark(a).concat([{ x: best.C0, y: best.t, shape: 'square', label: 'Best battery', note: `${f(best.t, 1)} min` }]);
     if (b.feasible) marks.unshift({ x: b.C0, y: b.t, label: 'Smallest battery', note: `${f(b.C0, 2)} Ah` });
-    capacityChart(v, 1.6 * best.C0, marks, [{ y: b.t_req, label: `required ${f(b.t_req, 1)} min` }]);
+    capacityChart(v, 1.6 * best.C0, marks, [{ y: b.t_req, label: `required ${f(b.t_req, 1)} min` }], a);
     if (!b.feasible) {
       finish(`<b>${f(b.t_req, 1)} min of hover is not reachable</b> with this frame: the longest hover is ` +
-        `${f(best.t, 1)} min, with ${f(best.C0, 1)} Ah.`, [
+        `${f(best.t, 1)} min, with ${f(best.C0, 1)} Ah.` + adviceText(a, best.C0), [
         { label: 'Required hover time', value: f(b.t_req, 1), unit: 'min', sub: 'not reachable', bad: true },
         { label: 'Longest hover', value: f(best.t, 1), unit: 'min', sub: `with ${f(best.C0, 1)} Ah` },
       ], [{ title: 'Best battery', rows: [['Capacity [Ah]', best.C0], ['Hover time [min]', best.t],
-        ['Take-off mass [kg]', best.m_to]] }].concat(hoverGroups(best.r, best.c)),
+        ['Take-off mass [kg]', best.m_to]].concat(adviceRows(a, v, best.W)) }].concat(hoverGroups(best.r, best.c)),
       b.warnings, best.r, best.c, v, [v.m_empty, best.m_batt, v.m_pl]);
       return;
     }
     const E = v.Ns * 3.7 * b.C0;
     finish(`Battery <b>${battery(v.Ns, b.C0)}</b> (${f(b.m_batt, 2)} kg, ${f(E, 0)} Wh): ${f(b.t, 1)} min of hover, ` +
-      `take-off mass ${f(b.m_to, 2)} kg.`, [
+      `take-off mass ${f(b.m_to, 2)} kg.` + adviceText(a, Math.max(b.C0, a.near ? a.near.C0 : 0)), [
       { label: 'Battery', value: f(b.C0, 2), unit: 'Ah', sub: `${v.Ns}S LiPo` },
       { label: 'Battery mass', value: f(b.m_batt, 2), unit: 'kg', sub: `${f(E, 0)} Wh` },
       { label: 'Hover time', value: f(b.t, 1), unit: 'min' },
       { label: 'Take-off mass', value: f(b.m_to, 2), unit: 'kg' },
     ], [{ title: 'Battery', rows: [['Capacity [Ah]', b.C0], ['Battery mass [kg]', b.m_batt], ['Energy [Wh]', E],
       ['Hover time [min]', b.t], ['Take-off mass [kg]', b.m_to], ['Best battery [Ah]', best.C0],
-      ['Its hover time [min]', best.t]] }].concat(hoverGroups(b.r, b.c)), b.warnings, b.r, b.c, v, [v.m_empty, b.m_batt, v.m_pl]);
+      ['Its hover time [min]', best.t]].concat(adviceRows(a, v, b.W)) }].concat(hoverGroups(b.r, b.c)), b.warnings, b.r, b.c, v, [v.m_empty, b.m_batt, v.m_pl]);
   }
 
   function showBest(b, v) {
-    capacityChart(v, 1.8 * b.C0, [{ x: b.C0, y: b.t, label: 'Best battery', note: `${f(b.t, 1)} min, ${f(b.C0, 1)} Ah` }]);
+    const a = advice(v, b);
+    capacityChart(v, 1.8 * b.C0, nearMark(a).concat([{ x: b.C0, y: b.t, label: 'Best battery', note: `${f(b.t, 1)} min, ${f(b.C0, 1)} Ah` }]), [], a);
     const at90 = ms.battery_for(v, 0.9 * b.t);
     const E = v.Ns * 3.7 * b.C0;
     finish(`Best battery <b>${battery(v.Ns, b.C0)}</b> (${f(b.m_batt, 2)} kg): <b>${f(b.t, 1)} min</b> of hover, ` +
       `take-off mass ${f(b.m_to, 2)} kg. The maximum is flat: ${f(at90.C0, 1)} Ah (${f(at90.m_batt, 2)} kg) ` +
-      `already give 90% of it.`, [
+      `already give 90% of it.` + adviceText({ near: null, Cthr: a.Cthr }, Math.max(b.C0, at90.C0)), [
       { label: 'Best battery', value: f(b.C0, 1), unit: 'Ah', sub: `${v.Ns}S, ${f(b.m_batt, 2)} kg, ${f(E, 0)} Wh` },
       { label: 'Longest hover', value: f(b.t, 1), unit: 'min' },
       { label: 'Take-off mass', value: f(b.m_to, 2), unit: 'kg' },
       { label: '90% of it with', value: f(at90.C0, 1), unit: 'Ah', sub: `${f(at90.m_batt, 2)} kg` },
     ], [{ title: 'Best battery', rows: [['Capacity [Ah]', b.C0], ['Battery mass [kg]', b.m_batt], ['Energy [Wh]', E],
       ['Hover time [min]', b.t], ['Take-off mass [kg]', b.m_to], ['Battery / take-off mass', b.m_batt / b.m_to],
-      ['Closed-form estimate of the take-off mass [kg] (Eq. 34)', b.W_approx / g0]] }].concat(hoverGroups(b.r, b.c)),
+      ['Closed-form estimate of the take-off mass [kg] (Eq. 34)', b.W_approx / g0]]
+      .concat(adviceRows({ near: null, Cthr: a.Cthr }, v, b.W)) }].concat(hoverGroups(b.r, b.c)),
     b.warnings, b.r, b.c, v, [v.m_empty, b.m_batt, v.m_pl]);
   }
 
@@ -536,7 +564,7 @@
     const e_b = v.m_to ? v.Ns * 3.7 * v.C0 / (v.m_to - v.m_empty) : g0 / v.chi;
     const set = { m_empty: +v.m_empty.toFixed(3), N: v.N, D: v.D, pitch: v.pitch, cbar: v.cbar, c75: v.c75, B: 2,
       psi: v.psi || 0, phi: v.phi || 0, P_av: v.P_av, eta_e: typeof v.eta_e === 'number' ? v.eta_e : '', Ns: v.Ns,
-      C0: v.C0, K: Math.round(100 * v.K), e_b: +e_b.toFixed(1), h, T: v.T, m_pl: 0, P_pl: 0 };
+      C0: v.C0, K: Math.round(100 * v.K), e_b: +e_b.toFixed(1), h, T: v.T, m_pl: 0, P_pl: 0, T_max: '' };
     Object.entries(set).forEach(([id, x]) => { $(id).value = x === undefined ? '' : String(x); });
     if (v.eta_e === 'dji2212') {
       // the DJI 2212 fit of the paper at the hover point of this case
