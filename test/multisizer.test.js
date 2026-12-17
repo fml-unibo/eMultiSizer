@@ -52,6 +52,7 @@ test('queries: endurance, best battery, battery for a time, payload, sweep, prop
     close(s.C0, q.sweep.C0, q.id + '.sweep.C0'); close(s.t, q.sweep.t, q.id + '.sweep.t');
     const T = ms.compare_propellers(q.v);
     for (const k of ['t', 'C0_best', 't_best']) close(T.map((r) => r[k]), q.compare[k], `${q.id}.compare.${k}`);
+    close(ms.max_battery_for_thrust(q.v), q.thrust.C0, q.id + '.thrust.C0');
   }
 });
 
@@ -77,4 +78,10 @@ test('battery law only for 1S-6S: 4S unchanged, 12S refused', () => {
   }
   assert.doesNotThrow(() => ms.battery_law(1, 20));
   assert.doesNotThrow(() => ms.battery_law(6, 20));
+});
+
+test('near-optimal battery: 90% of the longest hover on the default frame', () => {
+  const v = { m_empty: 1.9, N: 6, D: 10, pitch: 4.5, Ns: 4, K: 0.8, P_av: 5, T: 20 };
+  const best = ms.best_battery(v);
+  assert.equal(ms.battery_for(v, 0.9 * best.t).C0.toFixed(1), '18.5');
 });

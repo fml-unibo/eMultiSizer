@@ -464,7 +464,8 @@
         "Ns": 4,
         "C0": 5.2,
         "h": 800,
-        "T": 10
+        "T": 10,
+        "T_max": 1.5
       },
       "W": 33.026101,
       "r": {
@@ -496,7 +497,8 @@
       },
       "warnings": [
         "Blade chords not given: estimated from the diameter (Table 1 of the paper, within 10% for the mean chord and 25% for the chord at 75% radius).",
-        "Motor and ESC efficiency not given: 0.75 is assumed. It changes the battery power in proportion (0.56-0.88 in the cases of the paper); give it if known."
+        "Motor and ESC efficiency not given: 0.75 is assumed. It changes the battery power in proportion (0.56-0.88 in the cases of the paper); give it if known.",
+        "Thrust-to-weight ratio 1.78 at take-off, below 2: little margin to climb and control (max thrust 1.50 kg per motor)."
       ]
     }
   ],
@@ -1199,6 +1201,9 @@
           15.49822074956864,
           12.613409756485529
         ]
+      },
+      "thrust": {
+        "C0": null
       }
     },
     {
@@ -1899,6 +1904,9 @@
           19.228860147668765,
           16.341660203812197
         ]
+      },
+      "thrust": {
+        "C0": null
       }
     },
     {
@@ -2599,6 +2607,9 @@
           15.28060916799965,
           12.398605447803723
         ]
+      },
+      "thrust": {
+        "C0": null
       }
     },
     {
@@ -3299,6 +3310,9 @@
           18.950268523515916,
           16.060559820348214
         ]
+      },
+      "thrust": {
+        "C0": null
       }
     },
     {
@@ -3313,7 +3327,8 @@
         "Ns": 4,
         "C0": 5.2,
         "h": 800,
-        "T": 10
+        "T": 10,
+        "T_max": 1.5
       },
       "endurance": {
         "t": 6.9497522167196477,
@@ -3325,7 +3340,8 @@
         "C_rate": 5.874175819089686,
         "warnings": [
           "Blade chords not given: estimated from the diameter (Table 1 of the paper, within 10% for the mean chord and 25% for the chord at 75% radius).",
-          "Motor and ESC efficiency not given: 0.75 is assumed. It changes the battery power in proportion (0.56-0.88 in the cases of the paper); give it if known."
+          "Motor and ESC efficiency not given: 0.75 is assumed. It changes the battery power in proportion (0.56-0.88 in the cases of the paper); give it if known.",
+          "Thrust-to-weight ratio 1.78 at take-off, below 2: little margin to climb and control (max thrust 1.50 kg per motor)."
         ]
       },
       "best": {
@@ -3994,6 +4010,9 @@
           23.659465830371843,
           25.230136453045787
         ]
+      },
+      "thrust": {
+        "C0": 1.1117642390712881
       }
     }
   ]

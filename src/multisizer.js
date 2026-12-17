@@ -116,6 +116,7 @@
     c.psi = opt(v, 'psi', 0); c.phi = opt(v, 'phi', 0);
     if (given(v.eta_e)) c.eta_e = v.eta_e; else { c.eta_e = p.eta_e; c.auto.push('eta_e'); }
     c.Ps = opt(v, 'P_av', p.P_av) + opt(v, 'P_pl', 0);
+    c.T_max = given(v.T_max) ? v.T_max * g : null;          // [N], null if not given
     c.T = opt(v, 'T', 15); c.h = opt(v, 'h', 0);
     const Tk = c.T + 273.15;
     const pressure = 101325 * Math.pow(1 - 2.25577e-5 * c.h, 5.25588);
@@ -165,6 +166,10 @@
     }
     if (r.eta_e <= 0 || r.eta_e > 1) w.push(`Electric efficiency ${r.eta_e.toFixed(2)} is not physical.`);
     if (c.T < 0 || c.T > 40) w.push(`Temperature ${c.T.toFixed(0)} degC: the battery law is extrapolated.`);
+    if (given(c.T_max) && c.N * c.T_max / r.W < 2) {
+      w.push(`Thrust-to-weight ratio ${(c.N * c.T_max / r.W).toFixed(2)} at take-off, below 2: little margin to ` +
+        `climb and control (max thrust ${(c.T_max / 9.80665).toFixed(2)} kg per motor).`);
+    }
     if (r.C0 <= 0) w.push('No weight is left for the battery.');
     return w;
   }
@@ -236,6 +241,14 @@
     res.warnings = checks(r, Object.assign({}, c, { C0: C }));
     if (res.at_bound) res.warnings.push('No endurance maximum below a battery five times the empty weight.');
     return res;
+  }
+
+  /** max_battery_for_thrust.m: largest battery [Ah] with N*T_max >= TW*W; NaN without T_max, 0 if even the frame misses it */
+  function max_battery_for_thrust(v, TW, p) {
+    need(v, ['m_empty', 'N', 'Ns']);
+    if (!given(v.T_max)) return NaN;
+    const [, c] = inputs(Object.assign({}, v, { C0: null }), p);
+    return Math.max(0, (c.N * c.T_max / (TW || 2) - c.W0) / (c.chi * c.V0));
   }
 
   /** battery_for.m */
@@ -333,7 +346,7 @@
 
   return {
     baseline, cases, battery_law, flight_time, efficiency, hover, inputs, checks, endurance, sweep,
-    best_battery, battery_for, max_payload, best_weight_approx, compare_propellers, PROPELLERS,
+    best_battery, battery_for, max_battery_for_thrust, max_payload, best_weight_approx, compare_propellers, PROPELLERS,
     _util: { map, linspace },
   };
 });
